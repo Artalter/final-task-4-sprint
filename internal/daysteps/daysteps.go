@@ -1,7 +1,12 @@
 package daysteps
 
 import (
+	"fmt"
+	"strconv"
+	"strings"
 	"time"
+
+	"github.com/Yandex-Practicum/tracker/internal/spentcalories"
 )
 
 const (
@@ -12,9 +17,31 @@ const (
 )
 
 func parsePackage(data string) (int, time.Duration, error) {
-	// TODO: реализовать функцию
+	strSl := strings.Split(data, ",")
+	if len(strSl) != 2 {
+		return 0, 0, fmt.Errorf("неверный формат данных")
+	}
+	steps, err := strconv.Atoi(strSl[0])
+	if err != nil || steps <= 0 {
+		return 0, 0, fmt.Errorf("неверный формат шагов")
+	}
+	duration, err := time.ParseDuration(strSl[1])
+	if err != nil || duration <= 0 {
+		return 0, 0, fmt.Errorf("неверный формат времени")
+	}
+	return steps, duration, nil
 }
 
 func DayActionInfo(data string, weight, height float64) string {
-	// TODO: реализовать функцию
+	steps, duration, err := parsePackage(data)
+	if err != nil || steps <= 0 {
+		fmt.Println(err)
+		return ""
+	}
+	distance := float64(steps) * stepLength / mInKm
+	valueCal, err := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", steps, distance, valueCal)
 }
