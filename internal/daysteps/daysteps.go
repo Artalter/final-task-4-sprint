@@ -2,6 +2,7 @@ package daysteps
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -35,7 +36,7 @@ func parsePackage(data string) (int, time.Duration, error) {
 func DayActionInfo(data string, weight, height float64) string {
 	steps, duration, err := parsePackage(data)
 	if err != nil || steps <= 0 {
-		fmt.Println(err)
+		log.Println(err)
 		return ""
 	}
 	distance := float64(steps) * stepLength / mInKm
